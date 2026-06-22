@@ -1,0 +1,800 @@
+cat > /mnt/user-data/outputs/vibecoder.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vibe coder — скрипты под заказ</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:#a855f7;
+  --purple-bright:#c084fc;
+  --purple-dark:#7c3aed;
+  --purple-glow:rgba(168,85,247,0.45);
+  --purple-dim:rgba(168,85,247,0.12);
+  --gold:#f59e0b;
+  --gold-bright:#fbbf24;
+  --bg:#07050f;
+  --bg2:#0d0a1a;
+  --bg3:#130e24;
+  --text:#e2d9f3;
+  --muted:#8b7aa8;
+  --font:'Inter',sans-serif;
+  --mono:'Fira Code',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;min-height:100vh}
+
+/* ── SCANLINES ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(0,0,0,0.13) 3px,rgba(0,0,0,0.13) 4px);
+  pointer-events:none;z-index:9999
+}
+
+/* ── STARS BG ── */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle linear infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.9;transform:scale(1.4)}}
+
+/* ── GLOW ORBS ── */
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.orb1{width:500px;height:500px;background:rgba(124,58,237,0.18);top:-100px;left:-100px}
+.orb2{width:400px;height:400px;background:rgba(168,85,247,0.12);bottom:-50px;right:-50px}
+.orb3{width:300px;height:300px;background:rgba(245,158,11,0.06);top:40%;left:50%;transform:translateX(-50%)}
+
+/* ── FLOATING CODE PANELS ── */
+#panels{position:fixed;inset:0;z-index:1;display:flex;gap:0;overflow:hidden;opacity:.38}
+.panel{flex:1;overflow:hidden;position:relative}
+.panel-inner{
+  position:absolute;top:0;left:0;width:100%;
+  padding:10px 8px;font-family:var(--mono);font-size:10px;line-height:1.65;
+  color:rgba(168,85,247,0.5);white-space:pre;
+  animation:scrollUp linear infinite
+}
+.panel:nth-child(1) .panel-inner{animation-duration:42s}
+.panel:nth-child(2) .panel-inner{animation-duration:55s;animation-delay:-18s}
+.panel:nth-child(3) .panel-inner{animation-duration:38s;animation-delay:-8s}
+.panel:nth-child(4) .panel-inner{animation-duration:63s;animation-delay:-35s}
+.panel:nth-child(5) .panel-inner{animation-duration:47s;animation-delay:-12s}
+@keyframes scrollUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+
+/* ── LAYOUT ── */
+main{position:relative;z-index:10}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 40px;
+  background:rgba(7,5,15,0.7);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(168,85,247,0.15)
+}
+.nav-logo{font-family:var(--mono);font-size:1.1rem;font-weight:600;color:var(--purple-bright);text-shadow:0 0 20px var(--purple-glow)}
+.nav-links{display:flex;gap:32px}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.88rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--purple-bright)}
+.nav-cta{
+  font-family:var(--mono);font-size:.82rem;font-weight:600;
+  padding:8px 20px;border:1px solid var(--purple);
+  background:var(--purple-dim);color:var(--purple-bright);
+  text-decoration:none;border-radius:4px;
+  transition:all .2s;
+  box-shadow:0 0 12px rgba(168,85,247,0.2)
+}
+.nav-cta:hover{background:var(--purple);color:#fff;box-shadow:0 0 24px var(--purple-glow)}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:100px 24px 60px;text-align:center;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(124,58,237,0.14) 0%,transparent 70%)
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);
+  border-radius:100px;padding:6px 16px;font-size:.8rem;color:var(--purple-bright);
+  margin-bottom:28px;letter-spacing:.05em
+}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--purple-bright);box-shadow:0 0 8px var(--purple-glow);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1.hero-title{
+  font-size:clamp(3rem,9vw,6.5rem);font-weight:900;line-height:.95;
+  letter-spacing:-.03em;margin-bottom:16px;
+  background:linear-gradient(135deg,#fff 0%,var(--purple-bright) 50%,var(--gold-bright) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-shadow:none;
+  filter:drop-shadow(0 0 40px rgba(168,85,247,0.5))
+}
+.hero-sub{
+  font-family:var(--mono);font-size:clamp(.95rem,2.5vw,1.2rem);
+  color:var(--muted);margin-bottom:20px;letter-spacing:.02em
+}
+.hero-sub .highlight{color:var(--purple-bright)}
+.hero-desc{
+  max-width:560px;margin:0 auto 44px;
+  font-size:1.05rem;line-height:1.75;color:var(--text);opacity:.8
+}
+.hero-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-primary{
+  font-family:var(--mono);font-size:.95rem;font-weight:600;
+  padding:14px 36px;border:none;border-radius:6px;
+  background:linear-gradient(135deg,var(--purple-dark),var(--purple));
+  color:#fff;text-decoration:none;cursor:pointer;
+  box-shadow:0 0 30px rgba(168,85,247,0.4),0 4px 20px rgba(0,0,0,0.4);
+  transition:all .25s;display:inline-flex;align-items:center;gap:8px
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(168,85,247,0.6),0 8px 30px rgba(0,0,0,0.5)}
+.btn-secondary{
+  font-family:var(--mono);font-size:.95rem;font-weight:500;
+  padding:14px 36px;border:1px solid rgba(168,85,247,0.4);border-radius:6px;
+  background:rgba(168,85,247,0.08);color:var(--purple-bright);
+  text-decoration:none;cursor:pointer;
+  transition:all .25s;display:inline-flex;align-items:center;gap:8px
+}
+.btn-secondary:hover{background:rgba(168,85,247,0.18);border-color:var(--purple);transform:translateY(-2px)}
+
+/* ── STATS ── */
+.stats{
+  position:relative;z-index:10;
+  display:flex;justify-content:center;gap:0;flex-wrap:wrap;
+  padding:0 24px 80px
+}
+.stat{
+  text-align:center;padding:28px 48px;
+  border-right:1px solid rgba(168,85,247,0.15)
+}
+.stat:last-child{border-right:none}
+.stat-num{
+  font-size:2.8rem;font-weight:900;
+  background:linear-gradient(135deg,var(--purple-bright),var(--gold-bright));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:block;line-height:1
+}
+.stat-label{font-size:.82rem;color:var(--muted);margin-top:6px;font-weight:500;letter-spacing:.05em}
+
+/* ── SECTION COMMONS ── */
+section{padding:80px 24px;position:relative;z-index:10}
+.section-tag{
+  display:inline-block;
+  font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;
+  color:var(--purple-bright);background:var(--purple-dim);
+  border:1px solid rgba(168,85,247,0.25);border-radius:100px;
+  padding:5px 14px;margin-bottom:16px;text-transform:uppercase
+}
+.section-title{
+  font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;
+  margin-bottom:12px;letter-spacing:-.02em
+}
+.section-sub{color:var(--muted);font-size:1rem;margin-bottom:56px;max-width:500px}
+.container{max-width:1100px;margin:0 auto}
+
+/* ── PORTFOLIO ── */
+.portfolio-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px
+}
+.portfolio-card{
+  background:var(--bg2);border:1px solid rgba(168,85,247,0.18);
+  border-radius:12px;overflow:hidden;transition:all .3s;cursor:pointer
+}
+.portfolio-card:hover{border-color:rgba(168,85,247,0.5);transform:translateY(-4px);box-shadow:0 20px 60px rgba(168,85,247,0.15)}
+.portfolio-card-header{
+  padding:20px 20px 14px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid rgba(168,85,247,0.1)
+}
+.port-icon{
+  width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;flex-shrink:0
+}
+.port-icon.lua{background:rgba(0,112,201,0.2)}
+.port-icon.py{background:rgba(59,130,246,0.2)}
+.port-icon.js{background:rgba(245,158,11,0.2)}
+.port-icon.bash{background:rgba(34,197,94,0.2)}
+.port-title{font-weight:700;font-size:.95rem;margin-bottom:2px}
+.port-lang{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.portfolio-card-body{padding:16px 20px 20px}
+.port-desc{font-size:.88rem;color:var(--muted);line-height:1.6;margin-bottom:14px}
+.port-tags{display:flex;gap:6px;flex-wrap:wrap}
+.port-tag{
+  font-family:var(--mono);font-size:.7rem;padding:3px 10px;border-radius:100px;
+  background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.2);color:var(--purple-bright)
+}
+.port-code{
+  margin-top:14px;background:rgba(0,0,0,0.4);border:1px solid rgba(168,85,247,0.15);
+  border-radius:8px;padding:12px 14px;
+  font-family:var(--mono);font-size:.75rem;color:rgba(168,85,247,0.7);
+  line-height:1.6;overflow:hidden;max-height:120px
+}
+
+/* ── PRICING ── */
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:960px;margin:0 auto
+}
+.price-card{
+  background:var(--bg2);border:1px solid rgba(168,85,247,0.18);
+  border-radius:16px;padding:32px 28px;position:relative;transition:all .3s;overflow:hidden
+}
+.price-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(168,85,247,0.07),transparent);
+  pointer-events:none
+}
+.price-card.featured{
+  border-color:var(--purple);
+  box-shadow:0 0 40px rgba(168,85,247,0.2),0 0 80px rgba(168,85,247,0.05)
+}
+.price-card.featured::before{
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(168,85,247,0.15),transparent)
+}
+.price-badge{
+  position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.08em;
+  padding:5px 18px;border-radius:0 0 10px 10px;
+  background:linear-gradient(135deg,var(--purple-dark),var(--purple));color:#fff;
+  box-shadow:0 4px 12px rgba(168,85,247,0.4);white-space:nowrap
+}
+.price-name{font-size:1rem;font-weight:700;color:var(--muted);margin-bottom:10px;letter-spacing:.05em}
+.price-amount{
+  font-size:3rem;font-weight:900;line-height:1;margin-bottom:6px;
+  background:linear-gradient(135deg,#fff,var(--purple-bright));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text
+}
+.price-period{font-size:.85rem;color:var(--muted);margin-bottom:28px}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:32px}
+.price-features li{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;line-height:1.4}
+.price-features li::before{content:'✦';color:var(--purple-bright);flex-shrink:0;margin-top:1px;font-size:.7rem}
+.price-features li.muted{color:var(--muted)}
+.price-features li.muted::before{opacity:.3}
+.price-btn{
+  display:block;width:100%;text-align:center;
+  font-family:var(--mono);font-size:.9rem;font-weight:600;
+  padding:13px;border-radius:8px;text-decoration:none;transition:all .25s
+}
+.price-btn.primary{
+  background:linear-gradient(135deg,var(--purple-dark),var(--purple));color:#fff;
+  box-shadow:0 0 20px rgba(168,85,247,0.3)
+}
+.price-btn.primary:hover{box-shadow:0 0 35px rgba(168,85,247,0.5);transform:translateY(-1px)}
+.price-btn.outline{
+  border:1px solid rgba(168,85,247,0.35);color:var(--purple-bright);
+  background:rgba(168,85,247,0.06)
+}
+.price-btn.outline:hover{background:rgba(168,85,247,0.14);border-color:var(--purple)}
+
+/* ── REVIEWS ── */
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.review-card{
+  background:var(--bg2);border:1px solid rgba(168,85,247,0.15);
+  border-radius:12px;padding:22px 20px;transition:all .3s
+}
+.review-card:hover{border-color:rgba(168,85,247,0.35);transform:translateY(-2px)}
+.review-stars{color:var(--gold-bright);font-size:1rem;margin-bottom:12px;letter-spacing:2px}
+.review-text{font-size:.9rem;line-height:1.65;color:var(--text);opacity:.85;margin-bottom:16px}
+.review-author{display:flex;align-items:center;gap:10px}
+.review-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple-dark),var(--purple-bright));
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#fff;flex-shrink:0
+}
+.review-name{font-weight:600;font-size:.88rem}
+.review-meta{font-size:.75rem;color:var(--muted)}
+
+/* ── CTA ── */
+.cta-section{
+  padding:80px 24px;text-align:center;
+  background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(124,58,237,0.12) 0%,transparent 70%)
+}
+.cta-box{
+  max-width:680px;margin:0 auto;
+  background:var(--bg2);border:1px solid rgba(168,85,247,0.3);
+  border-radius:20px;padding:56px 48px;
+  box-shadow:0 0 80px rgba(168,85,247,0.1),0 0 160px rgba(168,85,247,0.05);
+  position:relative;overflow:hidden
+}
+.cta-box::before{
+  content:'';position:absolute;inset:-1px;
+  background:linear-gradient(135deg,rgba(168,85,247,0.3),transparent,rgba(245,158,11,0.1));
+  border-radius:20px;z-index:-1
+}
+.cta-emoji{font-size:3rem;display:block;margin-bottom:20px}
+.cta-title{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:800;margin-bottom:14px}
+.cta-sub{color:var(--muted);font-size:1rem;margin-bottom:40px;line-height:1.6}
+.cta-buttons{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+/* ── FOOTER ── */
+footer{
+  padding:32px 24px;text-align:center;
+  border-top:1px solid rgba(168,85,247,0.1);
+  font-family:var(--mono);font-size:.78rem;color:rgba(139,122,168,0.5)
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  nav{padding:14px 20px}
+  .nav-links{display:none}
+  .stat{padding:20px 24px}
+  .cta-box{padding:36px 24px}
+  section{padding:60px 16px}
+}
+
+/* ── CURSOR BLINK ── */
+.cursor{animation:blink 1.1s step-end infinite;color:var(--purple-bright)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ── SCROLL ANIMATIONS ── */
+.fade-up{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div id="panels"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">~/vibe<span class="cursor">_</span></div>
+  <div class="nav-links">
+    <a href="#portfolio">Портфолио</a>
+    <a href="#pricing">Цены</a>
+    <a href="#reviews">Отзывы</a>
+  </div>
+  <a class="nav-cta" href="https://t.me/cvyatogram" target="_blank">Написать →</a>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section class="hero">
+  <div style="max-width:800px;width:100%">
+    <div class="hero-badge fade-up">
+      <span class="badge-dot"></span>
+      Принимаю заказы · Быстро · Качественно
+    </div>
+    <h1 class="hero-title fade-up">vibe<br>coder</h1>
+    <p class="hero-sub fade-up">пишу скрипты. <span class="highlight">делаю это хорошо.</span></p>
+    <p class="hero-desc fade-up">Если тебе нужен скрипт — ты пришёл куда надо.<br>Пишу чистый и рабочий код под любую задачу. Пиши — <strong style="color:var(--purple-bright)">сделаем.</strong></p>
+    <div class="hero-buttons fade-up">
+      <a class="btn-primary" href="https://t.me/cvyatogram" target="_blank">
+        ✦ Написать мне
+      </a>
+      <a class="btn-secondary" href="https://t.me/AutoBuyerRblx" target="_blank">
+        → Мой ТГ канал
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat fade-up"><span class="stat-num">50+</span><div class="stat-label">СКРИПТОВ НАПИСАНО</div></div>
+  <div class="stat fade-up"><span class="stat-num">30+</span><div class="stat-label">ДОВОЛЬНЫХ КЛИЕНТОВ</div></div>
+  <div class="stat fade-up"><span class="stat-num">24ч</span><div class="stat-label">СРЕДНЕЕ ВРЕМЯ СДАЧИ</div></div>
+  <div class="stat fade-up"><span class="stat-num">5★</span><div class="stat-label">СРЕДНЯЯ ОЦЕНКА</div></div>
+</div>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">// портфолио</div>
+      <h2 class="section-title">Примеры работ</h2>
+      <p class="section-sub">Что я уже делал — и могу сделать для тебя</p>
+    </div>
+    <div class="portfolio-grid">
+
+      <div class="portfolio-card fade-up">
+        <div class="portfolio-card-header">
+          <div class="port-icon lua">🎮</div>
+          <div><div class="port-title">Roblox AutoFarm</div><div class="port-lang">Lua · Roblox</div></div>
+        </div>
+        <div class="portfolio-card-body">
+          <p class="port-desc">Автофарм с обходом анти-чита, телепортацией к мобам и автосбором дропа. Работает в фоне.</p>
+          <div class="port-tags"><span class="port-tag">Exploit</span><span class="port-tag">AutoFarm</span><span class="port-tag">Anti-AFK</span></div>
+          <div class="port-code">local function autoFarm()
+  while task.wait(0.05) do
+    local mob = findNearest()
+    if mob then teleport(mob) end
+  end
+end
+coroutine.wrap(autoFarm)()</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card fade-up">
+        <div class="portfolio-card-header">
+          <div class="port-icon py">🐍</div>
+          <div><div class="port-title">API Auto-Collector</div><div class="port-lang">Python · aiohttp</div></div>
+        </div>
+        <div class="portfolio-card-body">
+          <p class="port-desc">Асинхронный сборщик данных с любого API. Обход rate-limit, прокси, сохранение в JSON/CSV.</p>
+          <div class="port-tags"><span class="port-tag">Async</span><span class="port-tag">Proxy</span><span class="port-tag">Parser</span></div>
+          <div class="port-code">async def collect(session, url):
+    async with session.get(url) as r:
+        data = await r.json()
+        await save(data)
+        return data</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card fade-up">
+        <div class="portfolio-card-header">
+          <div class="port-icon js">⚡</div>
+          <div><div class="port-title">Telegram Bot</div><div class="port-lang">Node.js · grammY</div></div>
+        </div>
+        <div class="portfolio-card-body">
+          <p class="port-desc">Телеграм-бот под ключ: инлайн-кнопки, БД, рассылка, команды, webhook или polling.</p>
+          <div class="port-tags"><span class="port-tag">Bot</span><span class="port-tag">Inline</span><span class="port-tag">DB</span></div>
+          <div class="port-code">bot.command("start", async (ctx) => {
+  await ctx.reply("Привет!", {
+    reply_markup: keyboard
+  })
+})</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card fade-up">
+        <div class="portfolio-card-header">
+          <div class="port-icon bash">🖥️</div>
+          <div><div class="port-title">Auto-Buyer Script</div><div class="port-lang">Python · Selenium</div></div>
+        </div>
+        <div class="portfolio-card-body">
+          <p class="port-desc">Авто-покупатель с мониторингом цены, уведомлениями в ТГ и работой через headless браузер.</p>
+          <div class="port-tags"><span class="port-tag">Selenium</span><span class="port-tag">Monitor</span><span class="port-tag">Notify</span></div>
+          <div class="port-code">while True:
+    price = get_price(url)
+    if price <= target:
+        buy(session, item_id)
+        notify(f"Куплено за {price}р")
+    time.sleep(5)</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card fade-up">
+        <div class="portfolio-card-header">
+          <div class="port-icon lua">🎯</div>
+          <div><div class="port-title">ESP + Aimbot</div><div class="port-lang">Lua · Roblox</div></div>
+        </div>
+        <div class="portfolio-card-body">
+          <p class="port-desc">Визуальный хак с ESP через стены, aimbot с предсказанием движения и настраиваемым FOV.</p>
+          <div class="port-tags"><span class="port-tag">ESP</span><span class="port-tag">Aimbot</span><span class="port-tag">GUI</span></div>
+          <div class="port-code">local function getESP(plr)
+  local box = Drawing.new("Square")
+  box.Visible = true
+  box.Color = Color3.fromRGB(168,85,247)
+  return box
+end</div>
+        </div>
+      </div>
+
+      <div class="portfolio-card fade-up">
+        <div class="portfolio-card-header">
+          <div class="port-icon py">🔧</div>
+          <div><div class="port-title">Любой под заказ</div><div class="port-lang">Python / Lua / JS / Bash</div></div>
+        </div>
+        <div class="portfolio-card-body">
+          <p class="port-desc">Есть своя идея? Напиши — обсудим, уточним детали и сделаем именно то, что нужно тебе.</p>
+          <div class="port-tags"><span class="port-tag">Custom</span><span class="port-tag">Any lang</span><span class="port-tag">Any idea</span></div>
+          <div class="port-code">// твой скрипт здесь
+// пиши мне → @cvyatogram
+// делаем всё что нужно 🚀</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" style="background:linear-gradient(to bottom,transparent,rgba(13,10,26,0.8),transparent)">
+  <div class="container">
+    <div class="fade-up" style="text-align:center">
+      <div class="section-tag">// прайс</div>
+      <h2 class="section-title">Цены на скрипты</h2>
+      <p class="section-sub" style="margin:0 auto 56px">Честные цены, никаких скрытых доплат</p>
+    </div>
+    <div class="pricing-grid">
+
+      <div class="price-card fade-up">
+        <div class="price-name">БАЗОВЫЙ</div>
+        <div class="price-amount">150₽</div>
+        <div class="price-period">простые скрипты / мелкие задачи</div>
+        <ul class="price-features">
+          <li>Простой автофарм / кликер</li>
+          <li>Базовый бот-команды</li>
+          <li>Парсер 1 страницы</li>
+          <li>Время сдачи: до 12 часов</li>
+          <li class="muted">Сложная логика</li>
+          <li class="muted">GUI интерфейс</li>
+        </ul>
+        <a href="https://t.me/cvyatogram" target="_blank" class="price-btn outline">Заказать →</a>
+      </div>
+
+      <div class="price-card featured fade-up">
+        <div class="price-badge">✦ ПОПУЛЯРНЫЙ</div>
+        <div class="price-name">СТАНДАРТ</div>
+        <div class="price-amount">400₽</div>
+        <div class="price-period">скрипты средней сложности</div>
+        <ul class="price-features">
+          <li>Полный автофарм с логикой</li>
+          <li>Телеграм бот с БД</li>
+          <li>Мульти-страничный парсер</li>
+          <li>ESP / визуальные хаки</li>
+          <li>Время сдачи: до 24 часов</li>
+          <li class="muted">Очень сложная архитектура</li>
+        </ul>
+        <a href="https://t.me/cvyatogram" target="_blank" class="price-btn primary">Заказать →</a>
+      </div>
+
+      <div class="price-card fade-up">
+        <div class="price-name">ПРЕМИУМ</div>
+        <div class="price-amount">800₽+</div>
+        <div class="price-period">сложные проекты / системы</div>
+        <ul class="price-features">
+          <li>Полноценный проект</li>
+          <li>Сложная бизнес-логика</li>
+          <li>GUI + конфиг + документация</li>
+          <li>API интеграции</li>
+          <li>Поддержка после сдачи</li>
+          <li>Цена обсуждается</li>
+        </ul>
+        <a href="https://t.me/cvyatogram" target="_blank" class="price-btn outline">Обсудить →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-tag">// отзывы</div>
+      <h2 class="section-title">Что говорят клиенты</h2>
+      <p class="section-sub">Реальные отзывы реальных людей</p>
+    </div>
+    <div class="reviews-grid">
+
+      <div class="review-card fade-up">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">Заказал автофарм для Roblox — сделал за 8 часов, всё работает идеально. Обход анти-чита держится уже неделю!</p>
+        <div class="review-author">
+          <div class="review-avatar">АМ</div>
+          <div><div class="review-name">Артём М.</div><div class="review-meta">Roblox скрипт · 2 дня назад</div></div>
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">Лучший скриптер с кем работал. Сделал телеграм бота с инлайн-меню, БД и рассылкой. Всё чисто, с комментами в коде.</p>
+        <div class="review-author">
+          <div class="review-avatar">КЛ</div>
+          <div><div class="review-name">Кирилл Л.</div><div class="review-meta">Telegram bot · 5 дней назад</div></div>
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">Быстро, дёшево, качественно. Парсер на Python делает 10к страниц за 2 минуты. Доволен на 100%, буду заказывать ещё.</p>
+        <div class="review-author">
+          <div class="review-avatar">ДВ</div>
+          <div><div class="review-name">Денис В.</div><div class="review-meta">Python парсер · 1 неделю назад</div></div>
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">Сделал ESP + aimbot — результат превзошёл ожидания. Стабильно работает, фпс не просаживается. Рекомендую!</p>
+        <div class="review-author">
+          <div class="review-avatar">НС</div>
+          <div><div class="review-name">Никита С.</div><div class="review-meta">Roblox hack · 2 недели назад</div></div>
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">Заказывал уже 3 раза — каждый раз в срок и без лишних вопросов. Объясняет что делает, если нужно. Топ!</p>
+        <div class="review-author">
+          <div class="review-avatar">ИК</div>
+          <div><div class="review-name">Иван К.</div><div class="review-meta">Постоянный клиент</div></div>
+        </div>
+      </div>
+
+      <div class="review-card fade-up">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">Автобаер для маркетплейса — работает 24/7, уведомляет в тг когда купил. Цена за такое качество просто смешная.</p>
+        <div class="review-author">
+          <div class="review-avatar">ЕП</div>
+          <div><div class="review-name">Евгений П.</div><div class="review-meta">Python автобаер · 3 недели назад</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-box fade-up">
+    <span class="cta-emoji">⚡</span>
+    <h2 class="cta-title">Готов взяться за твой скрипт</h2>
+    <p class="cta-sub">Напиши мне в Telegram — обсудим задачу, сроки и цену.<br>Обычно отвечаю в течение часа.</p>
+    <div class="cta-buttons">
+      <a class="btn-primary" href="https://t.me/cvyatogram" target="_blank">✦ Написать мне</a>
+      <a class="btn-secondary" href="https://t.me/AutoBuyerRblx" target="_blank">→ Мой канал</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>// vibe coder · @cvyatogram · сделано с виб-энергией и кофе ☕</footer>
+
+<script>
+// ── STARS ──
+const starsEl = document.getElementById('stars');
+for(let i=0;i<120;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const size=Math.random()*2.5+0.5;
+  s.style.cssText=`
+    width:${size}px;height:${size}px;
+    top:${Math.random()*100}%;left:${Math.random()*100}%;
+    animation-duration:${2+Math.random()*4}s;
+    animation-delay:${Math.random()*4}s
+  `;
+  starsEl.appendChild(s);
+}
+
+// ── CODE PANELS ──
+const snippets=[
+`local Players = game:GetService("Players")
+local lp = Players.LocalPlayer
+local char = lp.Character
+
+local function teleport(target)
+  local root = char:FindFirstChild("HumanoidRootPart")
+  if root then
+    root.CFrame = target.CFrame * CFrame.new(0,0,3)
+  end
+end
+
+local function autoFarm()
+  while task.wait(0.05) do
+    local closest, dist = nil, math.huge
+    for _,mob in ipairs(workspace.Mobs:GetChildren()) do
+      local d = (mob.PrimaryPart.Position
+        - char.PrimaryPart.Position).Magnitude
+      if d < dist then dist=d; closest=mob end
+    end
+    if closest then teleport(closest) end
+  end
+end
+coroutine.wrap(autoFarm)()`,
+
+`import asyncio, aiohttp, json, time
+
+async def fetch(session, url, headers):
+    async with session.get(url, headers=headers) as r:
+        if r.status == 200:
+            return await r.json()
+        return None
+
+async def run_collector(token, urls):
+    headers = {"Authorization": f"Bearer {token}"}
+    async with aiohttp.ClientSession() as session:
+        tasks = [fetch(session, u, headers) for u in urls]
+        results = await asyncio.gather(*tasks)
+        with open("output.json","w") as f:
+            json.dump([r for r in results if r], f)
+
+asyncio.run(run_collector(TOKEN, URL_LIST))`,
+
+`const { Bot, InlineKeyboard } = require("grammy");
+const bot = new Bot(process.env.TOKEN);
+
+const menu = new InlineKeyboard()
+  .text("📦 Заказать", "order")
+  .text("💰 Цены", "prices").row()
+  .text("📞 Связаться", "contact");
+
+bot.command("start", async ctx => {
+  await ctx.reply(
+    "Привет! Я бот @cvyatogram\nЧем могу помочь?",
+    { reply_markup: menu }
+  );
+});
+
+bot.callbackQuery("order", async ctx => {
+  await ctx.answerCallbackQuery();
+  await ctx.reply("Напиши что нужно 👇");
+});
+bot.start();`,
+
+`#!/usr/bin/env python3
+import requests, time, os
+from datetime import datetime
+
+TARGET_PRICE = 1500
+ITEM_URL = "https://market.example.com/item/123"
+TG_TOKEN = os.getenv("TG_TOKEN")
+CHAT_ID = os.getenv("CHAT_ID")
+
+def notify(msg):
+    requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
+        json={"chat_id": CHAT_ID, "text": msg})
+
+def check():
+    r = requests.get(ITEM_URL, timeout=10)
+    price = r.json()["price"]
+    if price <= TARGET_PRICE:
+        notify(f"✅ Куплено за {price}₽!")
+        return True
+    return False
+
+while True:
+    try:
+        if check(): break
+    except Exception as e:
+        print(f"[{datetime.now():%H:%M}] err: {e}")
+    time.sleep(3)`,
+
+`-- ESP MODULE
+local ESP = {}
+local players = game:GetService("Players")
+
+function ESP.createBox(player)
+    local box = Drawing.new("Square")
+    box.Visible = false
+    box.Color = Color3.fromRGB(168, 85, 247)
+    box.Thickness = 1.5
+    box.Filled = false
+
+    local name = Drawing.new("Text")
+    name.Text = player.Name
+    name.Color = Color3.new(1,1,1)
+    name.Size = 13
+    name.Center = true
+    name.Outline = true
+
+    return { box = box, name = name }
+end
+
+game:GetService("RunService").RenderStepped:Connect(function()
+    for _, p in ipairs(players:GetPlayers()) do
+        if p ~= players.LocalPlayer then
+            ESP.update(p)
+        end
+    end
+end)
+return ESP`
+];
+
+const panelsEl=document.getElementById('panels');
+for(let p=0;p<5;p++){
+  const panel=document.createElement('div');
+  panel.className='panel';
+  const inner=document.createElement('div');
+  inner.className='panel-inner';
+  const s1=snippets[p%snippets.length];
+  const s2=snippets[(p+2)%snippets.length];
+  inner.textContent=[s1,'\n\n\n',s2,'\n\n\n',s1,'\n\n\n',s2].join('');
+  panel.appendChild(inner);
+  panelsEl.appendChild(panel);
+}
+
+// ── SCROLL ANIMATIONS ──
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible')}});
+},{threshold:.12});
+document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
+HTMLEOF
